@@ -2,7 +2,7 @@ import os
 from pathlib import Path
 import cloudinary
 from dotenv import load_dotenv
-
+import dj_database_url
 # Load .env file
 load_dotenv()
 
@@ -74,19 +74,18 @@ WSGI_APPLICATION = 'SCEP_LMS.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
+# Database Configuration - Render PostgreSQL
+
+DATABASE_URL = os.environ.get("DATABASE_URL")
+
+if not DATABASE_URL:
+    raise ValueError("DATABASE_URL environment variable is not configured.")
+
 DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.mysql',
-        'NAME': os.getenv('DB_NAME'),
-        'USER': os.getenv('DB_USER'),
-        'PASSWORD': os.getenv('DB_PASSWORD'),
-        'HOST': os.getenv('DB_HOST'),
-        'PORT': os.getenv('DB_PORT'),
-        'OPTIONS': {
-            'init_command': "SET sql_mode='STRICT_TRANS_TABLES'",
-            'ssl': {'ca': '/etc/secrets/ca.pem'}
-        },
-    }
+    'default': dj_database_url.parse(
+        DATABASE_URL,
+        conn_max_age=600,
+    )
 }
 cloudinary.config(
     cloud_name=os.getenv('CLOUD_NAME'),
